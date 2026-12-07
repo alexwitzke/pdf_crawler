@@ -1,12 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+const CONFIG_DIR = path.resolve(process.env.APP_CONFIG_DIR || path.join(__dirname, '..'));
+require('dotenv').config({ path: path.join(CONFIG_DIR, '.env') });
 const axios = require('axios');
 const pdfParse = require('pdf-parse');
 const { findPdfLinks, findProspectLinks, extractIpaperText } = require('./crawler');
 
 const DEFAULT_URL = 'https://www.aldi-nord.de/prospekte.html';
-const WATCHLIST_PATH = path.join(__dirname, '..', 'watchlist.json');
+const WATCHLIST_PATH = path.join(CONFIG_DIR, 'watchlist.json');
 const POLL_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 function loadWatchTerms(filePath = WATCHLIST_PATH) {

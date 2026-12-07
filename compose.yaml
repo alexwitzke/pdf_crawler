@@ -2,7 +2,8 @@ services:
   pdf-watcher:
     build: .
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      APP_CONFIG_DIR: /app/config
     volumes:
-      - ./watchlist.json:/app/watchlist.json:ro
+      - ./.env:/app/config/.env:ro
+      - ./watchlist.json:/app/config/watchlist.json:ro

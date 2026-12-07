@@ -96,9 +96,10 @@ docker compose logs -f
 docker compose down
 ```
 
-Der Container startet nach einem Neustart automatisch wieder. Die Watchlist
-wird vom Projektordner eingebunden; Änderungen daran gelten beim nächsten
-Prüflauf. `.env` wird nur zur Laufzeit eingelesen und nicht in das Image kopiert.
+Der Container startet nach einem Neustart automatisch wieder. `.env` und
+`watchlist.json` werden zur Laufzeit read-only unter `/app/config` eingebunden,
+nicht in das Image kopiert. Nach einer Watchlist-Änderung den Container neu
+starten, damit die Begriffe neu geladen werden.
 
 Für einen Linux-/Unraid-Docker-Host gibt es außerdem das Bash-Script
 `create_container.sh`. Im Projektordner auf dem Docker-Host ausführen:
@@ -108,7 +109,8 @@ bash create_container.sh
 ```
 
 Das Script baut das Image aus dem lokalen Projekt und erstellt den Container
-`aldi-prospect-watcher`. Watchlist und `.env` liegen persistent unter
+`aldi-prospect-watcher`. Der Konfigurationsordner wird als read-only Volume nach
+`/app/config` eingebunden. Watchlist und `.env` liegen persistent unter
 `/mnt/user/appdata/aldi-prospect-watcher` (änderbar über `APPDATA_DIR`). Beim
 ersten Start wird die Watchlist dorthin kopiert. Falls dort noch keine `.env`
 vorliegt, wird eine leere Vorlage angelegt; trage Token und Chat-ID ein und
@@ -121,7 +123,7 @@ im folgenden Befehl die Platzhalter durch die URL und den Ordnernamen deines
 Git-Repositories:
 
 ```bash
-REPO_URL="https://github.com/ACCOUNT/REPOSITORY.git"
+REPO_URL="https://github.com/alexwitzke/pdf_crawler.git"
 git clone "$REPO_URL" pdf_crawler
 cd pdf_crawler
 ```
@@ -148,8 +150,9 @@ Beim ersten Start kopiert das Script die Watchlist nach
 nano /mnt/user/appdata/aldi-prospect-watcher/.env
 ```
 
-Führe das Setup-Script danach erneut aus. Es baut das Image und startet den
-Container. Den Status und die Logs kannst du so prüfen:
+Führe das Setup-Script danach erneut aus. Es bindet diesen Konfigurationsordner
+als read-only Volume in den Container ein, baut das Image und startet den
+Watcher. Den Status und die Logs kannst du so prüfen:
 
 ```bash
 docker ps --filter name=aldi-prospect-watcher

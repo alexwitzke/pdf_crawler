@@ -45,8 +45,8 @@ docker rm "$container" 2>/dev/null || true
 echo "Starting container..."
 if docker run -d \
     --name "$container" \
-    --env-file "$config_dir/.env" \
-    -v "$config_dir/watchlist.json:/app/watchlist.json:ro" \
+    -e APP_CONFIG_DIR=/app/config \
+    -v "$config_dir:/app/config:ro" \
     --restart=unless-stopped \
     --log-driver json-file \
     --log-opt max-size=5m \
