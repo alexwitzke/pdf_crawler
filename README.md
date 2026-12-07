@@ -1,0 +1,115 @@
+# PDF Crawler
+
+Ein Node.js-Projekt zum Crawlen von Webseiten, Finden von PDF-Links und Herunterladen bzw. Auswerten von PDF-Dateien.
+
+## Projektstruktur
+
+- `src/` - Quellcode
+  - `index.js` - Einstiegspunkt der Anwendung
+  - `crawler.js` - Logik zum Crawlen und Suchen von PDFs
+  - `downloader.js` - Logik zum Herunterladen von PDFs
+  - `watcher.js` - Regelmäßige Suche nach Watchlist-Begriffen und Telegram-Alarme
+- `watchlist.json` - Begriffe, nach denen gesucht werden soll
+- `downloads/` - Standardordner für heruntergeladene PDFs
+
+## Installation
+
+```bash
+npm install
+```
+
+## Starten
+
+Entwicklungsmodus mit automatischem Neustart:
+```bash
+npm run dev
+```
+
+Produktionsmodus:
+```bash
+npm start
+```
+
+### ALDI Nord Prospekte crawlen
+
+```bash
+npm start
+```
+
+Optional können URL und Ausgabeordner angegeben werden:
+
+```bash
+npm start -- --url https://www.aldi-nord.de/prospekte/aldi-aktuell.html --output ./downloads --text-output ./downloads/text
+```
+
+Die Textdateien werden unter `downloads/text` abgelegt. Eine Übersicht mit den
+Quell-URLs und erzeugten Dateien steht in `downloads/manifest.json`.
+
+### Telegram-Watcher
+
+Suchbegriffe werden in `watchlist.json` eingetragen:
+
+```json
+{
+  "terms": ["Kaffee", "Olivenöl", "Waschmittel"]
+}
+```
+
+Trage Token und Chat-ID in die lokale Datei `.env` im Projektordner ein:
+
+```env
+TELEGRAM_BOT_TOKEN=dein-bot-token
+TELEGRAM_CHAT_ID=deine-chat-id
+# Optional:
+# ALDI_PROSPECT_URL=https://www.aldi-nord.de/prospekte.html
+```
+
+Die `.env`-Datei wird beim Start des Watchers automatisch geladen und ist durch
+`.gitignore` vom Git-Tracking ausgeschlossen. Danach starten:
+
+```bash
+npm run watch
+```
+
+Der Watcher prüft sofort beim Start und anschließend alle 6 Stunden. Für jeden
+Prospekt, der Begriffe aus der Watchlist enthält, wird bei jedem Prüflauf eine
+Telegram-Nachricht gesendet. Der Watcher läuft im Vordergrund; mit `Ctrl+C` wird
+er beendet.
+
+Falls Telegram einen HTTP-400-Fehler meldet, zeigt der Watcher nun auch die
+Telegram-Fehlerbeschreibung an. Bei `chat not found` zuerst den Bot im Zielchat
+mit `/start` aktivieren und die `TELEGRAM_CHAT_ID` in `.env` prüfen.
+
+### Watcher mit Docker starten
+
+Voraussetzung: Docker mit Docker Compose. Stelle sicher, dass `.env` und
+`watchlist.json` ausgefüllt sind, und starte den Container im Projektordner:
+
+```bash
+docker compose up -d --build
+```
+
+Logs anzeigen und den Container beenden:
+
+```bash
+docker compose logs -f
+docker compose down
+```
+
+Der Container startet nach einem Neustart automatisch wieder. Die Watchlist
+wird vom Projektordner eingebunden; Änderungen daran gelten beim nächsten
+Prüflauf. `.env` wird nur zur Laufzeit eingelesen und nicht in das Image kopiert.
+
+Für einen Linux-/Unraid-Docker-Host gibt es außerdem das Bash-Script
+`create_container.sh`. Im Projektordner auf dem Docker-Host ausführen:
+
+```bash
+bash create_container.sh
+```
+
+Das Script baut das Image aus dem lokalen Projekt und erstellt den Container
+`aldi-prospect-watcher`. Watchlist und `.env` liegen persistent unter
+`/mnt/user/appdata/aldi-prospect-watcher` (änderbar über `APPDATA_DIR`). Beim
+ersten Start wird die Watchlist dorthin kopiert. Falls dort noch keine `.env`
+vorliegt, wird eine leere Vorlage angelegt; trage Token und Chat-ID ein und
+führe das Script erneut aus. Logs: `docker logs -f aldi-prospect-watcher`.

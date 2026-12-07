@@ -1,0 +1,8 @@
+services:
+  pdf-watcher:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./watchlist.json:/app/watchlist.json:ro
