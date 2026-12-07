@@ -123,6 +123,7 @@ async function runPoll({ url, terms, token, chatId }) {
 }
 
 async function runWatcher() {
+    console.log('ALDI-Prospekt-Watcher startet...');
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
     if (!token || !chatId) {
@@ -131,7 +132,7 @@ async function runWatcher() {
 
     const terms = loadWatchTerms();
     const url = process.env.ALDI_PROSPECT_URL || DEFAULT_URL;
-    console.log(`Watcher aktiv. ${terms.length} Suchbegriff(e); Prüfung alle 6 Stunden.`);
+    console.log(`ALDI-Prospekt-Watcher ist bereit. ${terms.length} Suchbegriff(e); Prüfung alle 6 Stunden.`);
 
     while (true) {
         console.log(`Starte Prospektprüfung: ${new Date().toLocaleString('de-DE')}`);
