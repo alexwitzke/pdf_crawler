@@ -133,6 +133,17 @@ async function runWatcher() {
     const terms = loadWatchTerms();
     const url = process.env.ALDI_PROSPECT_URL || DEFAULT_URL;
     console.log(`ALDI-Prospekt-Watcher ist bereit. ${terms.length} Suchbegriff(e); Prüfung alle 6 Stunden.`);
+    console.log(`Suchbegriffe: ${terms.join(', ')}`);
+    try {
+        await sendTelegramMessage(
+            `ALDI-Prospekt-Watcher ist bereit.\nSuchbegriffe (${terms.length}):\n${terms.map((term) => `- ${term}`).join('\n')}`,
+            token,
+            chatId
+        );
+        console.log('Telegram-Startmeldung gesendet.');
+    } catch (error) {
+        console.error(`Telegram-Startmeldung konnte nicht gesendet werden: ${error.message}`);
+    }
 
     while (true) {
         console.log(`Starte Prospektprüfung: ${new Date().toLocaleString('de-DE')}`);
