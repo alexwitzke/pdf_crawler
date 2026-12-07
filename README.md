@@ -111,11 +111,9 @@ bash create_container.sh
 Das Script baut das Image aus dem lokalen Projekt und erstellt den Container
 `aldi-prospect-watcher`. Der Konfigurationsordner wird als read-only Volume nach
 `/app/config` eingebunden. Watchlist und `.env` liegen persistent unter
-`/mnt/user/appdata/aldi-prospect-watcher` (änderbar über `APPDATA_DIR`). Beim
-ersten Start wird die Watchlist dorthin kopiert. Wenn Telegram-Zugangsdaten
-fehlen, fragt das Script interaktiv nach Bot-Token (verdeckt) und Chat-ID und
-speichert sie in der geschützten `.env`. Danach wird der Container direkt
-erstellt und gestartet. Logs: `docker logs -f aldi-prospect-watcher`.
+`/mnt/user/appdata/aldi-prospect-watcher` (änderbar über `APPDATA_DIR`). Das
+Script erstellt den Container zunächst **gestoppt** und fragt nicht nach
+Telegram-Zugangsdaten. So kannst du zuerst die Konfiguration abschließen.
 
 ### Repository klonen und Watcher einrichten
 
@@ -143,15 +141,20 @@ Starte dann das Setup-Script:
 bash create_container.sh
 ```
 
-Beim ersten Start kopiert das Script die Watchlist nach
-`/mnt/user/appdata/aldi-prospect-watcher` und fragt interaktiv nach
-`TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID`, falls sie dort noch nicht
-konfiguriert sind. Der Bot-Token wird bei der Eingabe nicht angezeigt. Das
-Script speichert beide Werte in `.env`, bindet den Konfigurationsordner als
-read-only Volume ein, baut das Image und startet den Watcher. Vorhandene
-Zugangsdaten bleiben erhalten. Den Status und die Logs kannst du so prüfen:
+Beim ersten Einrichten kopiert das Script die Watchlist nach
+`/mnt/user/appdata/aldi-prospect-watcher` und erstellt den Container, ohne ihn
+zu starten. Trage anschließend `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID` in
+der persistenten `.env` ein und passe bei Bedarf `watchlist.json` an:
 
 ```bash
+nano /mnt/user/appdata/aldi-prospect-watcher/.env
+nano /mnt/user/appdata/aldi-prospect-watcher/watchlist.json
+```
+
+Starte den Container erst nach der Konfiguration:
+
+```bash
+docker start aldi-prospect-watcher
 docker ps --filter name=aldi-prospect-watcher
 docker logs -f aldi-prospect-watcher
 ```
