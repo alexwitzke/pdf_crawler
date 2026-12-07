@@ -113,3 +113,45 @@ Das Script baut das Image aus dem lokalen Projekt und erstellt den Container
 ersten Start wird die Watchlist dorthin kopiert. Falls dort noch keine `.env`
 vorliegt, wird eine leere Vorlage angelegt; trage Token und Chat-ID ein und
 führe das Script erneut aus. Logs: `docker logs -f aldi-prospect-watcher`.
+
+### Repository klonen und Watcher einrichten
+
+Auf dem Linux-/Unraid-Docker-Host müssen Git und Docker verfügbar sein. Ersetze
+im folgenden Befehl die Platzhalter durch die URL und den Ordnernamen deines
+Git-Repositories:
+
+```bash
+REPO_URL="https://github.com/ACCOUNT/REPOSITORY.git"
+git clone "$REPO_URL" pdf_crawler
+cd pdf_crawler
+```
+
+Trage die gewünschten Suchbegriffe in `watchlist.json` ein, zum Beispiel:
+
+```json
+{
+  "terms": ["Teefilter", "Teebeutel", "Olivenöl"]
+}
+```
+
+Starte dann das Setup-Script:
+
+```bash
+bash create_container.sh
+```
+
+Beim ersten Start kopiert das Script die Watchlist nach
+`/mnt/user/appdata/aldi-prospect-watcher` und erstellt dort bei Bedarf eine
+`.env`-Vorlage. Ergänze darin `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID`:
+
+```bash
+nano /mnt/user/appdata/aldi-prospect-watcher/.env
+```
+
+Führe das Setup-Script danach erneut aus. Es baut das Image und startet den
+Container. Den Status und die Logs kannst du so prüfen:
+
+```bash
+docker ps --filter name=aldi-prospect-watcher
+docker logs -f aldi-prospect-watcher
+```
