@@ -112,9 +112,10 @@ Das Script baut das Image aus dem lokalen Projekt und erstellt den Container
 `aldi-prospect-watcher`. Der Konfigurationsordner wird als read-only Volume nach
 `/app/config` eingebunden. Watchlist und `.env` liegen persistent unter
 `/mnt/user/appdata/aldi-prospect-watcher` (änderbar über `APPDATA_DIR`). Beim
-ersten Start wird die Watchlist dorthin kopiert. Falls dort noch keine `.env`
-vorliegt, wird eine leere Vorlage angelegt; trage Token und Chat-ID ein und
-führe das Script erneut aus. Logs: `docker logs -f aldi-prospect-watcher`.
+ersten Start wird die Watchlist dorthin kopiert. Wenn Telegram-Zugangsdaten
+fehlen, fragt das Script interaktiv nach Bot-Token (verdeckt) und Chat-ID und
+speichert sie in der geschützten `.env`. Danach wird der Container direkt
+erstellt und gestartet. Logs: `docker logs -f aldi-prospect-watcher`.
 
 ### Repository klonen und Watcher einrichten
 
@@ -143,16 +144,12 @@ bash create_container.sh
 ```
 
 Beim ersten Start kopiert das Script die Watchlist nach
-`/mnt/user/appdata/aldi-prospect-watcher` und erstellt dort bei Bedarf eine
-`.env`-Vorlage. Ergänze darin `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID`:
-
-```bash
-nano /mnt/user/appdata/aldi-prospect-watcher/.env
-```
-
-Führe das Setup-Script danach erneut aus. Es bindet diesen Konfigurationsordner
-als read-only Volume in den Container ein, baut das Image und startet den
-Watcher. Den Status und die Logs kannst du so prüfen:
+`/mnt/user/appdata/aldi-prospect-watcher` und fragt interaktiv nach
+`TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID`, falls sie dort noch nicht
+konfiguriert sind. Der Bot-Token wird bei der Eingabe nicht angezeigt. Das
+Script speichert beide Werte in `.env`, bindet den Konfigurationsordner als
+read-only Volume ein, baut das Image und startet den Watcher. Vorhandene
+Zugangsdaten bleiben erhalten. Den Status und die Logs kannst du so prüfen:
 
 ```bash
 docker ps --filter name=aldi-prospect-watcher
